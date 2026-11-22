@@ -1,0 +1,64 @@
+name: tasklist
+
+services:
+  mongodb:
+    image: mongo:8.0.38
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks: [backend-net]
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        VERSION: ${BACKEND_APP_VERSION}
+    image: tasklist-api:${BACKEND_APP_VERSION}
+    restart: unless-stopped
+    environment:
+      PORT: ${BACKEND_PORT}
+      APP_VERSION: ${BACKEND_APP_VERSION}
+      MONGO_URL: ${MONGO_URL}
+      MONGO_DB: ${MONGO_DB}
+      INSTANCE_NAME: ${INSTANCE_NAME}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    # ports:
+    #   - "${BACKEND_PORT}:${BACKEND_PORT}"
+    networks: [backend-net, frontend-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VERSION: ${FRONTEND_APP_VERSION}
+    image: tasklist-web:${FRONTEND_APP_VERSION}
+    restart: unless-stopped
+    environment:
+      PORT: ${FRONTEND_PORT}
+      APP_VERSION: ${FRONTEND_APP_VERSION}
+      BACKEND_URL: ${BACKEND_URL}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    networks: [frontend-net]
+
+volumes:
+  mongo-data:
+
+# mongo <-> backend <-> frontend
+networks:
+  frontend-net:
+  backend-net:

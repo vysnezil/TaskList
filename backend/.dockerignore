@@ -1,0 +1,10 @@
+# dependencies are installed inside the image
+node_modules
+npm-debug.log*
+
+.env
+.env.*
+
+Dockerfile
+.dockerignore
+README.md
