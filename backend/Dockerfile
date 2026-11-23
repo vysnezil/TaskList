@@ -4,7 +4,7 @@ ARG VERSION=dev
 # OCI standard labels
 LABEL org.opencontainers.image.title="tasklist-api" \
       org.opencontainers.image.description="TaskList REST API" \
-      org.opencontainers.image.source="https://github.com/vysnezil/TaskList"
+      org.opencontainers.image.source="https://github.com/vysnezil/TaskList" \
       org.opencontainers.image.version="${VERSION}"
 
 ENV NODE_ENV=production

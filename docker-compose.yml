@@ -22,7 +22,7 @@ services:
       context: ./backend
       args:
         VERSION: ${BACKEND_APP_VERSION}
-    image: tasklist-api:${BACKEND_APP_VERSION}
+    image: ${IMAGE_REGISTRY}/tasklist-api:${BACKEND_APP_VERSION}
     restart: unless-stopped
     environment:
       PORT: ${BACKEND_PORT}
@@ -42,7 +42,7 @@ services:
       context: ./frontend
       args:
         VERSION: ${FRONTEND_APP_VERSION}
-    image: tasklist-web:${FRONTEND_APP_VERSION}
+    image: ${IMAGE_REGISTRY}/tasklist-web:${FRONTEND_APP_VERSION}
     restart: unless-stopped
     environment:
       PORT: ${FRONTEND_PORT}
