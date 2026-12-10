@@ -1,0 +1,23 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/vysnezil/tasklist-web
+  tag: "1.0.0"  # passed to the app as APP_VERSION
+
+# PORT and Service port
+port: 3000
+
+backendUrl: http://backend:8080
+
+service:
+  type: NodePort
+  # Fixed node port, null = random
+  nodePort: null
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

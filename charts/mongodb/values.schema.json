@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "auth",
+    "image",
+    "resources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "auth": {
+      "type": "object",
+      "required": [
+        "rootUsername",
+        "rootPassword"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rootUsername": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rootPassword": {
+          "type": "string"
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": [
+        "repository",
+        "tag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "requests",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requests": {
+          "$ref": "#/definitions/quantity"
+        },
+        "limits": {
+          "$ref": "#/definitions/quantity"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "quantity": {
+      "type": "object",
+      "required": [
+        "cpu",
+        "memory"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?m?$"
+        },
+        "memory": {
+          "type": "string",
+          "pattern": "^[0-9]+(Ki|Mi|Gi)$"
+        }
+      }
+    }
+  }
+}

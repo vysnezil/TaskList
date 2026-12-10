@@ -2,7 +2,7 @@ name: tasklist
 
 services:
   mongodb:
-    image: mongo:8.0.38
+    image: mongo:7
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}

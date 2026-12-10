@@ -1,0 +1,21 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/vysnezil/tasklist-api
+  tag: "1.0.0"  # passed to the app as APP_VERSION
+
+# PORT and Service port
+port: 8080
+
+mongodb:
+  database: todos
+  # Secret with key MONGO_URL
+  secret: mongodb
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

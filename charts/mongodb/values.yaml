@@ -1,0 +1,16 @@
+image:
+  repository: mongo
+  tag: "7"
+
+auth:
+  rootUsername: root
+  # Root password. Leave empty - the chart generates a random one and keeps it across upgrades.
+  rootPassword: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
