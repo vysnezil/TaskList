@@ -20,7 +20,7 @@ helm install frontend ./frontend
 |-----------------------------|--------|---------------------------------|---------------------------------------------|
 | `replicaCount`              | int    | `1`                             | Number of pods                              |
 | `image.repository`          | string | `ghcr.io/vysnezil/tasklist-web` | Image repository                            |
-| `image.tag`                 | string | `1.0.0`                         | Image tag                                   |
+| `image.tag`                 | string | `1.0.1`                         | Image tag                                   |
 | `port`                      | int    | `3000`                          | Container and Service port                  |
 | `backendUrl`                | string | `http://backend:8080`           | Backend URL for the `/api` proxy            |
 | `service.type`              | string | `NodePort`                      | `ClusterIP`, `NodePort` or `LoadBalancer`   |

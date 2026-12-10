@@ -30,9 +30,9 @@ That is all you need.
 | Tier | Variable | Example |
 |---|---|---|
 | frontend | `BACKEND_URL` | `http://backend:8080` |
-| frontend | `APP_VERSION` | `1.0.0` |
+| frontend | `APP_VERSION` | `1.0.1` |
 | backend | `MONGO_URL` | `mongodb://root:secret@mongodb:27017/?authSource=admin` |
-| backend | `APP_VERSION` | `1.0.0` |
+| backend | `APP_VERSION` | `1.0.1` |
 | mongodb | `MONGO_INITDB_ROOT_USERNAME` | `root` |
 | mongodb | `MONGO_INITDB_ROOT_PASSWORD` | `secret` |
 
