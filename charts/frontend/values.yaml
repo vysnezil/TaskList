@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/vysnezil/tasklist-web
-  tag: "1.0.1"  # passed to the app as APP_VERSION
+  tag: ""  # set in CI
 
 # PORT and Service port
 port: 3000

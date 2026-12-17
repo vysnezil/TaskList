@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ include "backend.imageTag" . }}"
           ports:
             - name: http
               containerPort: {{ .Values.port }}
@@ -24,7 +24,7 @@ spec:
             - name: PORT
               value: {{ .Values.port | quote }}
             - name: APP_VERSION
-              value: {{ .Values.image.tag | quote }}
+              value: {{ include "backend.imageTag" . | quote }}
             - name: MONGO_DB
               value: {{ .Values.mongodb.database | quote }}
             - name: MONGO_URL

@@ -23,7 +23,7 @@ helm install backend ./backend
 |-----------------------------|--------|---------------------------------|--------------------------------------|
 | `replicaCount`              | int    | `1`                             | Number of pods                       |
 | `image.repository`          | string | `ghcr.io/vysnezil/tasklist-api` | Image repository                     |
-| `image.tag`                 | string | `1.0.1`                         | Image tag                            |
+| `image.tag`                 | string | `""` (chart appVersion)         | Image tag, passed as `APP_VERSION`   |
 | `port`                      | int    | `8080`                          | Container and Service port           |
 | `mongodb.database`          | string | `todos`                         | Database name                        |
 | `mongodb.secret`            | string | `mongodb`                       | Secret with key `MONGO_URL`          |

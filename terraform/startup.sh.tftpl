@@ -16,3 +16,20 @@ chmod +x /usr/local/bin/minikube
 
 # Helm
 curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+
+# Flux CLI
+curl -fsSL https://fluxcd.io/install.sh | bash
+
+# Cluster and Flux, as ec2-user
+sudo -iu ec2-user bash <<'EOF'
+set -euxo pipefail
+export PATH=/usr/local/bin:$PATH
+
+minikube start --ports=${app_port}:${node_port}
+
+flux install
+
+kubectl -n flux-system create configmap cluster-vars --from-literal=NODE_PORT=${node_port}
+
+kubectl apply -f https://raw.githubusercontent.com/${repository}/main/deploy/flux/sync.yaml
+EOF

@@ -5,9 +5,13 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 
 {{- define "backend.labels" -}}
 {{ include "backend.selectorLabels" . }}
-app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+app.kubernetes.io/version: {{ include "backend.imageTag" . | quote }}
 app.kubernetes.io/component: api
 app.kubernetes.io/part-of: tasklist
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+{{- end }}
+
+{{- define "backend.imageTag" -}}
+{{ .Values.image.tag | default .Chart.AppVersion }}
 {{- end }}

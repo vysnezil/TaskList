@@ -12,6 +12,17 @@ variable "app_port" {
   default = 3000
 }
 
+variable "node_port" {
+  type    = number
+  default = 30000
+}
+
+variable "repository" {
+  description = "repo flux syncs from"
+  type        = string
+  default     = "vysnezil/TaskList"
+}
+
 variable "ssh_public_key_path" {
   type    = string
   default = "~/.ssh/id_ed25519.pub"

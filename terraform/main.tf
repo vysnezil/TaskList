@@ -61,7 +61,11 @@ resource "aws_instance" "app" {
     volume_size = 30
   }
 
-  user_data                   = replace(file("${path.module}/startup.sh"), "\r\n", "\n")
+  user_data = replace(templatefile("${path.module}/startup.sh.tftpl", {
+    app_port   = var.app_port
+    node_port  = var.node_port
+    repository = var.repository
+  }), "\r\n", "\n")
   user_data_replace_on_change = true
 
   tags = { Name = "tasklist-ec2" }
