@@ -24,7 +24,7 @@ spec:
   postBuild:
     substitute:
       CHART_REPO: charts-dev
-      VERSION: ">=0.0.0-0"
+      VERSION: '">=0.0.0-0"'
     substituteFrom:
       - kind: ConfigMap
         name: cluster-vars
