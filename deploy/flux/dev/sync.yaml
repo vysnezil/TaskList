@@ -1,0 +1,30 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: tasklist
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/vysnezil/TaskList
+  ref:
+    branch: dev
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tasklist
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: tasklist
+  path: ./deploy/app
+  prune: true
+  postBuild:
+    substitute:
+      CHART_REPO: charts-dev
+      VERSION: ">=0.0.0-0"
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-vars

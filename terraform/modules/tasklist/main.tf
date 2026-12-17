@@ -1,8 +1,12 @@
+locals {
+  name = var.environment == "prod" ? "tasklist" : "tasklist-${var.environment}"
+}
+
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 6.0"
 
-  name                    = "tasklist-vpc"
+  name                    = "${local.name}-vpc"
   cidr                    = var.vpc_cidr
   azs                     = ["${var.region}a"]
   public_subnets          = [var.subnet_cidr]
@@ -10,7 +14,7 @@ module "vpc" {
 }
 
 resource "aws_security_group" "app" {
-  name   = "tasklist-sg"
+  name   = "${local.name}-sg"
   vpc_id = module.vpc.vpc_id
 
   ingress {
@@ -36,7 +40,7 @@ resource "aws_security_group" "app" {
 }
 
 resource "aws_key_pair" "main" {
-  key_name   = "tasklist-key"
+  key_name   = "${local.name}-key"
   public_key = file(pathexpand(var.ssh_public_key_path))
 }
 
@@ -58,15 +62,16 @@ resource "aws_instance" "app" {
   key_name               = aws_key_pair.main.key_name
 
   root_block_device {
-    volume_size = 30
+    volume_size = var.volume_size
   }
 
   user_data = replace(templatefile("${path.module}/startup.sh.tftpl", {
-    app_port   = var.app_port
-    node_port  = var.node_port
-    repository = var.repository
+    app_port    = var.app_port
+    node_port   = var.node_port
+    repository  = var.repository
+    environment = var.environment
   }), "\r\n", "\n")
   user_data_replace_on_change = true
 
-  tags = { Name = "tasklist-ec2" }
+  tags = { Name = "${local.name}-ec2" }
 }

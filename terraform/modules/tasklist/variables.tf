@@ -1,3 +1,13 @@
+variable "environment" {
+  description = "flux sync source environment"
+  type        = string
+
+  validation {
+    condition     = contains(["prod", "dev"], var.environment)
+    error_message = "environment must be prod or dev"
+  }
+}
+
 variable "region" {
   type    = string
   default = "eu-north-1"
@@ -41,6 +51,12 @@ variable "subnet_cidr" {
 variable "instance_type" {
   type    = string
   default = "c7i-flex.large"
+}
+
+variable "volume_size" {
+  description = "root volume size in GiB"
+  type        = number
+  default     = 30
 }
 
 variable "ami_name" {

@@ -1,7 +1,7 @@
 terraform {
   backend "s3" {
     bucket       = "tasklist-tfstate"
-    key          = "main/terraform.tfstate"
+    key          = "prod/terraform.tfstate"
     region       = "eu-north-1"
     use_lockfile = true
   }
@@ -15,5 +15,5 @@ terraform {
 }
 
 provider "aws" {
-  region = var.region
+  region = "eu-north-1"
 }
