@@ -31,5 +31,5 @@ flux install
 
 kubectl -n flux-system create configmap cluster-vars --from-literal=NODE_PORT=${node_port}
 
-kubectl apply -f https://raw.githubusercontent.com/${repository}/main/deploy/flux/sync.yaml
+kubectl apply -f https://raw.githubusercontent.com/${repository}/main/deploy/flux/${environment}/sync.yaml
 EOF
