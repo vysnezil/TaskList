@@ -35,12 +35,14 @@ spec:
   chart:
     spec:
       chart: backend
-      version: "${BACKEND_VERSION:=1.0.3}"
+      version: "${BACKEND_VERSION:=1.0.5}"
       interval: 1m
       sourceRef:
         kind: HelmRepository
         name: tasklist
         namespace: flux-system
+  values:
+    replicaCount: 3
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -59,6 +61,7 @@ spec:
         name: tasklist
         namespace: flux-system
   values:
+    replicaCount: 2
     service:
       type: ${SERVICE_TYPE:=NodePort}
       nodePort: ${NODE_PORT}
