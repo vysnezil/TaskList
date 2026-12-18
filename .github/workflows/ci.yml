@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main, dev]
+    tags: ['v*.*.*']
   pull_request:
     branches: [main, dev]
   workflow_dispatch:
@@ -19,6 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.semver.outputs.version }}
+      publish: ${{ steps.semver.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,25 +28,23 @@ jobs:
 
       - id: semver
         run: |
-          RELEASE=$(grep -oP '\$\{VERSION:=\K[^}]+' deploy/app/releases.yaml | sort -u)
-          if ! [[ $RELEASE =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::deploy/app/releases.yaml must set one version x.y.z for backend and frontend, found: $RELEASE"
-            exit 1
-          fi
-
-          if [ "$GITHUB_REF" = refs/heads/main ] || [ "$GITHUB_BASE_REF" = main ]; then
-            TAGGED=$(git rev-parse -q --verify "refs/tags/v$RELEASE^{commit}" || true)
-            # a re-run on the already tagged commit is fine, anything else needs a new version
-            if [ -n "$TAGGED" ] && { [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$TAGGED" != "$GITHUB_SHA" ]; }; then
-              echo "::error::v$RELEASE is already released, bump the version in deploy/app/releases.yaml"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            VERSION=${GITHUB_REF_NAME#v}
+            if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::tag must be vX.Y.Z, found: $GITHUB_REF_NAME"
               exit 1
             fi
-            VERSION=$RELEASE
+            PUBLISH=true
           else
-            VERSION="$RELEASE-dev.$(git rev-list --count HEAD).g${GITHUB_SHA::7}"
+            TAG=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+            IFS=. read -r MAJOR MINOR PATCH <<< "${TAG:-v0.0.0}"
+            VERSION="${MAJOR#v}.$MINOR.$((PATCH + 1))-dev.$(git rev-list --count HEAD).g${GITHUB_SHA::7}"
+            PUBLISH=false
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/dev ]; then PUBLISH=true; fi
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Version: $VERSION"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION, publish: $PUBLISH"
 
   helm-lint:
     runs-on: ubuntu-24.04
@@ -79,7 +79,7 @@ jobs:
           docker build ${{ matrix.context }} --build-arg VERSION=$VERSION -t $IMAGE:$VERSION -t $IMAGE:sha-${GITHUB_SHA::7}
 
       - name: Push
-        if: github.event_name != 'pull_request'
+        if: needs.version.outputs.publish == 'true'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -88,14 +88,14 @@ jobs:
 
   charts:
     needs: [version, image]
-    if: github.event_name == 'push'
+    if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      CHART_REPO: ${{ github.ref == 'refs/heads/main' && 'charts' || 'charts-dev' }}
+      CHART_REPO: ${{ github.ref_type == 'tag' && 'charts' || 'charts-dev' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -109,24 +109,3 @@ jobs:
           for chart in *.tgz; do
             helm push "$chart" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$CHART_REPO"
           done
-
-  tag:
-    needs: [version, charts]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      TAG: v${{ needs.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Create tag
-        run: |
-          if git ls-remote --exit-code --tags origin "$TAG" >/dev/null; then
-            echo "$TAG already exists"
-            exit 0
-          fi
-          git tag "$TAG"
-          git push origin "$TAG"
-          echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"
