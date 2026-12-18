@@ -45,6 +45,12 @@
           ],
           "minimum": 30000,
           "maximum": 32767
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
