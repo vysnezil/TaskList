@@ -1,6 +1,6 @@
 {
   "name": "tasklist-api",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "TaskList API, backend tier",
   "main": "server.js",
   "scripts": {

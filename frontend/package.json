@@ -1,6 +1,6 @@
 {
   "name": "tasklist-web",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "TaskList web UI, frontend tier",
   "main": "server.js",
   "scripts": {
