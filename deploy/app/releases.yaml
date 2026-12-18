@@ -52,7 +52,7 @@ spec:
   chart:
     spec:
       chart: frontend
-      version: "${FRONTEND_VERSION:=1.0.4}"
+      version: "${FRONTEND_VERSION:=1.0.5}"
       interval: 1m
       sourceRef:
         kind: HelmRepository
@@ -60,4 +60,7 @@ spec:
         namespace: flux-system
   values:
     service:
+      type: ${SERVICE_TYPE:=NodePort}
       nodePort: ${NODE_PORT}
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-type: "nlb"

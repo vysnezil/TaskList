@@ -25,6 +25,7 @@ helm install frontend ./frontend
 | `backendUrl`                | string | `http://backend:8080`           | Backend URL for the `/api` proxy            |
 | `service.type`              | string | `NodePort`                      | `ClusterIP`, `NodePort` or `LoadBalancer`   |
 | `service.nodePort`          | int    | `null`                          | Fixed node port (30000–32767), null = random |
+| `service.annotations`       | map    | `{}`                            | Service annotations                         |
 | `resources.requests.cpu`    | string | `50m`                           | CPU request                                 |
 | `resources.requests.memory` | string | `64Mi`                          | Memory request                              |
 | `resources.limits.cpu`      | string | `250m`                          | CPU limit                                   |
